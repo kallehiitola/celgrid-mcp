@@ -36,7 +36,7 @@ Scene steps can take a few minutes. The plugin allows 10 minutes per call, but o
    - Prompt: keep only the hero and props, spaced apart on a transparent background. The props come back re-laid in a row, not at their places in the concept. They also come back about twice as large as in the concept. Do not shrink them, which blurs the pixels; draw the clean background at a whole-number scale (usually 2x) so both match.
 
 4. **Auto-slice into separate grounded sprites (`celgrid_auto_slice`, 0 credits)**
-   - `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `save: true`.
+   - `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `pad: 12`, `save: true`. `pad` leaves transparent room on the sides and top of each slice (the bottom stays flush), so a walk can stride and a jump can raise its arms; without it the slice is cropped tight to the still.
    - Each sprite gets its own asset id, a palette of at most 32 colours (so AI animation accepts it), a foot-baseline pivot (`pivot.y = lowest_opaque_row + 1`), and a `pack.zip`.
 
 5. **Animate the hero and the props (`celgrid_generate`)**
