@@ -5,7 +5,7 @@
 
 Pixel-native AI sprite studio and animation **Model Context Protocol (MCP)** server for **Claude Code, Cursor, OpenAI Codex, Windsurf, and Cline** backed by [Celgrid](https://celgrid.ai).
 
-Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (4x4 to 64x64)** on locked color palettes with 3-pass Vision self-critique, paired with a **$0 browser pixel editor**, **AI Ripple Edit** across frames/animations, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
+Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 320x180 / 180x320)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
 
 ## Why Celgrid MCP?
 
@@ -17,7 +17,14 @@ Built for both human game developers and AI coding agents making 2D games: inste
 
 ## Connect Celgrid MCP
 
-Start in Claude Code with the hosted Streamable HTTP server. You can call `celgrid_guide` and `celgrid_library` without signing in.
+### 2-Command Claude Code Plugin Install
+
+```text
+/plugin marketplace add kallehiitola/celgrid-mcp
+/plugin install celgrid@celgrid
+```
+
+Or connect directly to the hosted Streamable HTTP server:
 
 ```sh
 claude mcp add celgrid --transport http https://celgrid.ai/mcp
@@ -37,14 +44,16 @@ claude mcp add celgrid -- npx -y github:kallehiitola/celgrid-mcp
 
 For other stdio clients, use command `npx` with arguments `-y` and `github:kallehiitola/celgrid-mcp`. Pass `CELGRID_API_KEY` and optionally `ANTHROPIC_API_KEY` through the client's environment. `CELGRID_URL` defaults to `https://celgrid.ai`.
 
-## Available MCP Tools (10)
+## Available MCP Tools (12)
 
 | Tool | Cost | Description |
 | :--- | :--- | :--- |
 | `celgrid_guide` | Free | Read the live Celgrid agent guide and exact schema rules |
 | `celgrid_library` | Free | Search and list public starter packs and your saved library sprites |
 | `celgrid_create_blank` | 0 cr | Create a clean transparent 4x4 to 64x64 pixel canvas (1 to 16 frames) |
-| `celgrid_generate` | Credits / BYOK | Generate an exact indexed sprite or multi-frame animation (`source_asset` locks character identity) |
+| `celgrid_generate` | Credits / BYOK | Generate a sprite/animation (up to 128x128), isometric building (up to 256x256), or full level concept / layer isolation (`generation_mode="scene"`, `scene_edit="clear_background"` or `"isolate_props"`, up to 320px) |
+| `celgrid_auto_slice` | 0 cr | Extract separate grounded indexed sprites from an isolated prop sheet or multi-item asset |
+| `celgrid_turnaround` | Credits / BYOK | Generate a consistent 4-direction or 8-direction character turnaround sheet |
 | `celgrid_revise` | Credits / BYOK | Surgical AI repair on 1 frame (or draw next frame) with optional Allow/Lock pixel mask |
 | `celgrid_propagate_edit` | Credits / BYOK | AI Ripple Edit: propagate a single-frame manual edit across all frames and up to 6 linked animations |
 | `celgrid_edit_pixels` | 0 cr | Patch exact integer pixel rows on a frame as a new immutable version |
@@ -61,9 +70,3 @@ For other stdio clients, use command `npx` with arguments `-y` and `github:kalle
 
 ## License
 MIT License - Ludoitte Oy. See [LICENSE](./LICENSE).
-
-## Playable MIT Engine Starters (Pre-Wired with Celgrid Sprites & MCP Rules)
-
-- **Godot 4.3+:** [kallehiitola/celgrid-mcp-godot-starter](https://github.com/kallehiitola/celgrid-mcp-godot-starter) (native `SpriteFrames` `.tres`, `sprite.tscn`, integer pixel viewport)
-- **Unity 2D:** [kallehiitola/celgrid-mcp-unity-starter](https://github.com/kallehiitola/celgrid-mcp-unity-starter) (one-click `Assets/Editor/CelgridImporter.cs` `.anim` importer + `CryptboundPlayer2D.cs`)
-- **Phaser 3:** [kallehiitola/celgrid-mcp-phaser-starter](https://github.com/kallehiitola/celgrid-mcp-phaser-starter) (playable dungeon room in 10 seconds with `pixelArt: true`)

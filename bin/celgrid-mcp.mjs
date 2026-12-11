@@ -14,10 +14,10 @@ const ANTHROPIC_API_KEY = (process.env.ANTHROPIC_API_KEY || process.env.CELGRID_
 
 const INSTRUCTIONS =
   "Start with celgrid_guide to learn Celgrid's exact-grid pipeline, locked palettes, and export pack structure. " +
-  "Reuse source_asset and 1-based source_frame when animating a character so silhouettes and palettes stay locked. " +
-  "Use celgrid_create_blank or celgrid_edit_pixels for 0-credit manual pixel canvases/patches, celgrid_revise for " +
-  "2-credit masked frame repairs, and celgrid_propagate_edit (AI Ripple Edit) to apply a single-frame edit across " +
-  "remaining frames and linked animations.";
+  "Generate full pixel-art level concepts with generation_mode='scene' (up to 320px per side, e.g. 320x180 or 180x320), " +
+  "clear hero/props for a clean background with scene_edit='clear_background', isolate hero/props on transparent with scene_edit='isolate_props', " +
+  "extract individual grounded sprites at 0 credits with celgrid_auto_slice, and animate characters or environment props (waterfalls, torches, banners, crystals, chests) " +
+  "using source_asset + frames=4..8. Reuse source_asset and 1-based source_frame so silhouettes and palettes stay locked.";
 
 const ID_SCHEMA = { type: "string", pattern: "^[0-9a-f]{12}$" };
 const FRAME_SCHEMA = { type: "integer", minimum: 1, maximum: 64 };
@@ -59,16 +59,32 @@ const REFERENCES_SCHEMA = {
   },
   additionalProperties: false,
 };
+const GENERATION_MODE_ENUM = [
+  "sprite",
+  "tileset",
+  "autotile_16",
+  "isometric_tile",
+  "isometric_building",
+  "icon_sheet",
+  "vfx",
+  "ui_panel",
+  "scene",
+  "level_concept",
+];
+const SCENE_EDIT_ENUM = ["clear_background", "isolate_props", "edit"];
 const MODEL_ENUM = ["auto", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
 
 const TOOLS = [
   {
     name: "celgrid_guide",
+    title: "Read Celgrid Guide",
     description: "Read the live Celgrid agent guide: exact pixel-grid rules, locked palettes, animation guidelines, BYOK headers, and engine export formats.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { title: "Read Celgrid Guide", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "celgrid_library",
+    title: "Browse Sprite Library",
     description: "List available sprites and animations (including the 4 built-in free starter packs and your saved library sprites) with optional filters.",
     inputSchema: {
       type: "object",
@@ -81,9 +97,11 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
+    annotations: { title: "Browse Sprite Library", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "celgrid_create_blank",
+    title: "Create Blank Pixel Canvas",
     description: "Create a clean transparent indexed pixel canvas (4x4 to 64x64, 1 to 16 frames, curated or custom hex palette) at 0 credits.",
     inputSchema: {
       type: "object",
@@ -99,18 +117,23 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
+    annotations: { title: "Create Blank Pixel Canvas", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
     name: "celgrid_generate",
-    description: "Generate an exact 1:1 indexed pixel sprite or multi-frame animation on a locked palette. Reuse source_asset when animating a character.",
+    title: "Generate Pixel Art, Scene, or Animation",
+    description:
+      "Generate an exact 1:1 indexed pixel sprite or multi-frame animation (up to 128x128), an isometric building (generation_mode='isometric_building' up to 256x256), " +
+      "or a full-bleed level concept / layer decomposition edit (generation_mode='scene' up to 320px per side, with scene_edit='clear_background' or 'isolate_props'). " +
+      "Reuse source_asset when animating a character or environmental prop.",
     inputSchema: {
       type: "object",
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: 2000 },
         title: { type: "string", maxLength: 120 },
-        width: { type: "integer", minimum: 4, maximum: 64 },
-        height: { type: "integer", minimum: 4, maximum: 64 },
-        max_colors: { type: "integer", minimum: 1, maximum: 32 },
+        width: { type: "integer", minimum: 4, maximum: 320 },
+        height: { type: "integer", minimum: 4, maximum: 320 },
+        max_colors: { type: "integer", minimum: 1, maximum: 64 },
         frames: { type: "integer", minimum: 1, maximum: 64 },
         fps: { type: "number", minimum: 0.5, maximum: 60 },
         view: { type: "string", enum: ["auto", "front", "side", "back", "top", "three_quarter"] },
@@ -120,6 +143,11 @@ const TOOLS = [
         movement: { type: "string", enum: ["in_place", "travel"] },
         motion_strength: { type: "string", enum: ["subtle", "normal", "strong"] },
         quality: { type: "string", enum: ["fast", "balanced", "studio"] },
+        generation_mode: { type: "string", enum: GENERATION_MODE_ENUM },
+        scene_edit: { type: "string", enum: SCENE_EDIT_ENUM },
+        edit_source: { type: "boolean" },
+        dither: { type: "string", enum: ["none", "bayer4"] },
+        dither_strength: { type: "number", minimum: 0.0, maximum: 1.0 },
         model: { type: "string", enum: MODEL_ENUM },
         palette_lock: PALETTE_LOCK_SCHEMA,
         source_asset: ID_SCHEMA,
@@ -132,9 +160,51 @@ const TOOLS = [
       required: ["prompt"],
       additionalProperties: false,
     },
+    annotations: { title: "Generate Pixel Art, Scene, or Animation", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
+    name: "celgrid_auto_slice",
+    title: "Auto-Slice Multi-Sprite Sheet",
+    description: "0-credit Auto-Slice: extract separate grounded indexed sprites from an isolated prop sheet or multi-item asset by connected components or fixed grid.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: ID_SCHEMA,
+        frame: FRAME_SCHEMA,
+        min_pixels: { type: "integer", minimum: 1, maximum: 4096 },
+        max_slices: { type: "integer", minimum: 1, maximum: 64 },
+        grid_cols: { type: "integer", minimum: 1, maximum: 16 },
+        grid_rows: { type: "integer", minimum: 1, maximum: 16 },
+        save: { type: "boolean", default: true },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Auto-Slice Multi-Sprite Sheet", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "celgrid_turnaround",
+    title: "Generate Character Turnaround",
+    description: "Generate a consistent 4-direction or 8-direction pixel-art character turnaround sheet locked to the source sprite's palette, scale, and ground baseline.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: ID_SCHEMA,
+        directions: { type: "integer", enum: [4, 8] },
+        anchor_view: { type: "string", enum: ["front", "right", "back", "left", "S", "SE", "E", "NE", "N", "NW", "W", "SW"] },
+        camera: { type: "string", enum: ["auto", "three_quarter", "side", "top"] },
+        mirror: { type: "boolean" },
+        source_frame: FRAME_SCHEMA,
+        instruction: { type: "string", maxLength: 1000 },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Generate Character Turnaround", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "celgrid_revise",
+    title: "Revise Sprite Frame",
     description: "Surgical AI repair on one frame (or draw and insert the next animation pose) with optional green Allow / coral Lock pixel mask.",
     inputSchema: {
       type: "object",
@@ -150,9 +220,11 @@ const TOOLS = [
       required: ["id", "frame", "operation", "instruction"],
       additionalProperties: false,
     },
+    annotations: { title: "Revise Sprite Frame", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "celgrid_propagate_edit",
+    title: "Propagate Pixel Edit (AI Ripple Edit)",
     description: "AI Ripple Edit: diff an edited frame against its original and semantically apply that exact visual change across remaining frames and up to 6 same-size linked animations.",
     inputSchema: {
       type: "object",
@@ -167,9 +239,11 @@ const TOOLS = [
       required: ["id"],
       additionalProperties: false,
     },
+    annotations: { title: "Propagate Pixel Edit (AI Ripple Edit)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "celgrid_edit_pixels",
+    title: "Edit Frame Pixels",
     description: "Save direct indexed integer pixel edits on one frame at 0 credits as a new immutable version.",
     inputSchema: {
       type: "object",
@@ -182,9 +256,11 @@ const TOOLS = [
       required: ["id", "frame", "grid"],
       additionalProperties: false,
     },
+    annotations: { title: "Edit Frame Pixels", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
     name: "celgrid_rename",
+    title: "Rename Sprite Asset",
     description: "Rename a saved sprite asset.",
     inputSchema: {
       type: "object",
@@ -195,9 +271,11 @@ const TOOLS = [
       required: ["id", "title"],
       additionalProperties: false,
     },
+    annotations: { title: "Rename Sprite Asset", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "celgrid_timing",
+    title: "Update Animation FPS Timing",
     description: "Update playback and export FPS (0.5 to 60) on an existing animation without regenerating pixels (0 credits).",
     inputSchema: {
       type: "object",
@@ -208,9 +286,11 @@ const TOOLS = [
       required: ["id", "fps"],
       additionalProperties: false,
     },
+    annotations: { title: "Update Animation FPS Timing", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "celgrid_export",
+    title: "Export Sprite Pack",
     description: "Fetch validated sprite metadata, palette hexes, spritesheet geometry, and lossless download URLs for Godot 4, Unity C#, Phaser 3, and Aseprite packs.",
     inputSchema: {
       type: "object",
@@ -218,6 +298,7 @@ const TOOLS = [
       required: ["id"],
       additionalProperties: false,
     },
+    annotations: { title: "Export Sprite Pack", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 
@@ -295,6 +376,22 @@ async function callTool(name, args = {}) {
   }
   if (name === "celgrid_generate") {
     return summarizeAsset(await apiRequest("/v1/pixel-assets", args, "POST"));
+  }
+  if (name === "celgrid_auto_slice") {
+    const id = assertId(args.id);
+    const body = { save: true, ...args };
+    delete body.id;
+    const out = await apiRequest(`/v1/pixel-assets/${id}/slice`, body, "POST");
+    if (Array.isArray(out.assets)) {
+      return { ...out, assets: out.assets.map(summarizeAsset) };
+    }
+    return out;
+  }
+  if (name === "celgrid_turnaround") {
+    const id = assertId(args.id);
+    const body = { ...args };
+    delete body.id;
+    return summarizeAsset(await apiRequest(`/v1/pixel-assets/${id}/turnaround`, body, "POST"));
   }
   if (name === "celgrid_revise") {
     const id = assertId(args.id);

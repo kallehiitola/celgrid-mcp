@@ -48,9 +48,24 @@ try {
   if (!ping.result) throw new Error("Ping failed");
 
   const list = await rpc(3, "tools/list");
-  const names = (list.result?.tools || []).map((t) => t.name);
-  if (names.length !== 10 || !names.includes("celgrid_propagate_edit") || !names.includes("celgrid_create_blank")) {
-    throw new Error(`Expected 10 tools including propagate/create_blank, got: ${names.join(",")}`);
+  const tools = list.result?.tools || [];
+  const names = tools.map((t) => t.name);
+  if (
+    names.length !== 12 ||
+    !names.includes("celgrid_propagate_edit") ||
+    !names.includes("celgrid_create_blank") ||
+    !names.includes("celgrid_auto_slice") ||
+    !names.includes("celgrid_turnaround")
+  ) {
+    throw new Error(`Expected 12 tools including auto_slice/turnaround/propagate/create_blank, got: ${names.join(",")}`);
+  }
+  const genTool = tools.find((t) => t.name === "celgrid_generate");
+  if (
+    genTool?.inputSchema?.properties?.width?.maximum !== 320 ||
+    !(genTool?.inputSchema?.properties?.generation_mode?.enum || []).includes("scene") ||
+    !(genTool?.inputSchema?.properties?.scene_edit?.enum || []).includes("clear_background")
+  ) {
+    throw new Error("celgrid_generate schema missing 320px scene / scene_edit parity");
   }
 
   const guide = await rpc(4, "tools/call", { name: "celgrid_guide", arguments: {} });

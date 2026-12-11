@@ -1,0 +1,22 @@
+{
+  "name": "celgrid",
+  "version": "1.0.0",
+  "description": "Exact-grid pixel art, full-level concepts, layer isolation, 0-credit auto-slice, character and environment animations, and lossless Godot 4, Unity, and Phaser 3 exports.",
+  "author": {
+    "name": "Celgrid (Ludoitte)",
+    "url": "https://celgrid.ai"
+  },
+  "homepage": "https://celgrid.ai",
+  "repository": "https://github.com/kallehiitola/celgrid-mcp",
+  "license": "MIT",
+  "keywords": [
+    "pixel-art",
+    "sprites",
+    "animation",
+    "godot",
+    "unity",
+    "phaser",
+    "game-dev",
+    "mcp"
+  ]
+}
