@@ -367,6 +367,7 @@ function summarizeAsset(data) {
   const clean = { ...data };
   delete clean.grid;
   const base = `${BASE_URL}/v1/pixel-assets/${clean.id}`;
+  const tags = clean.spritesheet?.tags;
   return {
     asset: clean,
     studio_url: `${BASE_URL}/studio?asset=${clean.id}`,
@@ -374,6 +375,8 @@ function summarizeAsset(data) {
     spritesheet_png: `${base}/spritesheet.png`,
     frame0_png: `${base}/frame.png?index=0`,
     metadata_json: `${base}/json`,
+    // A jump's engine states (crouch, rise, apex, fall, land) as Aseprite-style frame ranges.
+    ...(Array.isArray(tags) && tags.length ? { phase_tags: tags } : {}),
   };
 }
 
