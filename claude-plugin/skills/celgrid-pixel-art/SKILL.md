@@ -14,7 +14,7 @@ Use the connected `celgrid` MCP server (`https://celgrid.ai/mcp`) to turn a prom
   1. Sign up at https://celgrid.ai and verify the email.
   2. Create a key at https://celgrid.ai/settings#api-keys.
   3. Quit Claude Code, run `claude mcp add-json celgrid-key '{"type":"http","url":"https://celgrid.ai/mcp","headers":{"X-Celgrid-API-Key":"<your key>"},"timeout":600000}'` with their key in place of `<your key>`, and start `claude` again. Claude Code then uses that keyed connection in place of the plugin's own. (Signing in through `/mcp` > `plugin:celgrid:celgrid` > Authenticate is the other route.)
-- The full level costs roughly 350 credits before retries: 30 for each of the three scene steps, about 40 to 55 per hero animation, and 25 to 60 per prop animation. Tell the user this before the first paid call.
+- A full level costs roughly 500 credits before retries: 30 for each of the three scene steps, about 75 to 105 per animation of an 80 px hero, and 45 to 90 per prop animation. Tell the user this before the first paid call.
 - If a call fails with HTTP 402 (for example "exceeds your remaining free Starter AI budget"), stop. Quote the error to the user and say the free 25 credits cannot pay for a 30-credit scene step; a credit pack, the Indie plan (https://celgrid.ai/#pricing) or a BYOK key is needed. Do not switch to `provider: "deterministic"` and do not draw the art yourself unless the user asks for that.
 
 ## Calls that outlive the client timeout
@@ -33,7 +33,7 @@ Scene steps can take a few minutes. The plugin allows 10 minutes per call, but o
 
 3. **Isolate the hero and props onto transparency (`celgrid_generate`)**
    - Same as step 2 with `scene_edit: "isolate_props"`.
-   - Prompt: keep only the hero and props, spaced apart on a transparent background. The props come back re-laid in a row, not at their places in the concept.
+   - Prompt: keep only the hero and props, spaced apart on a transparent background. The props come back re-laid in a row, not at their places in the concept. They also come back about twice as large as in the concept. Do not shrink them, which blurs the pixels; draw the clean background at a whole-number scale (usually 2x) so both match.
 
 4. **Auto-slice into separate grounded sprites (`celgrid_auto_slice`, 0 credits)**
    - `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `save: true`.

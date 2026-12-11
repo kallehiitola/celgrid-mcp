@@ -18,7 +18,7 @@ Generating needs a Celgrid account (https://celgrid.ai, verify your email). Conn
 
 Without either, Claude Code still shows the server as connected, but every generate call answers that it needs you to sign in.
 
-A full level (concept, clean background, isolated props, hero and prop animations) costs roughly 350 credits. The free 25 Starter credits do not cover the first 30-credit scene step.
+A full level (concept, clean background, isolated props, hero and prop animations) costs roughly 500 credits. The free 25 Starter credits do not cover the first 30-credit scene step.
 
 ## What You Get
 
