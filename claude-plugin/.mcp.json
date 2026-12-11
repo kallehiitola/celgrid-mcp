@@ -2,7 +2,8 @@
   "mcpServers": {
     "celgrid": {
       "type": "http",
-      "url": "https://celgrid.ai/mcp"
+      "url": "https://celgrid.ai/mcp",
+      "timeout": 600000
     }
   }
 }

@@ -175,12 +175,30 @@ const TOOLS = [
         max_slices: { type: "integer", minimum: 1, maximum: 64 },
         grid_cols: { type: "integer", minimum: 1, maximum: 16 },
         grid_rows: { type: "integer", minimum: 1, maximum: 16 },
+        pad: { type: "integer", minimum: 0, maximum: 32, description: "Transparent margin on the left, right and top of each slice so it has room to animate (bottom stays flush)." },
         save: { type: "boolean", default: true },
       },
       required: ["id"],
       additionalProperties: false,
     },
     annotations: { title: "Auto-Slice Multi-Sprite Sheet", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "celgrid_spin",
+    title: "Spin Sprite (RotSprite Loop)",
+    description: "0-credit spin: turn a saved sprite about its own centre into a seamless looping RotSprite animation (windmill sails, wheels, coins, fans). degrees is the turn over the whole loop (360 by default; 90 for a four-blade wheel, negative for counter-clockwise).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: ID_SCHEMA,
+        frame: FRAME_SCHEMA,
+        frames: { type: "integer", minimum: 2, maximum: 32, default: 8 },
+        degrees: { type: "number", minimum: -360, maximum: 360, default: 360 },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Spin Sprite (RotSprite Loop)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
     name: "celgrid_turnaround",
@@ -386,6 +404,12 @@ async function callTool(name, args = {}) {
       return { ...out, assets: out.assets.map(summarizeAsset) };
     }
     return out;
+  }
+  if (name === "celgrid_spin") {
+    const id = assertId(args.id);
+    const body = { ...args };
+    delete body.id;
+    return summarizeAsset(await apiRequest(`/v1/pixel-assets/${id}/spin`, body, "POST"));
   }
   if (name === "celgrid_turnaround") {
     const id = assertId(args.id);

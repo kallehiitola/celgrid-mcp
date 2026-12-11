@@ -30,7 +30,12 @@ Or connect directly to the hosted Streamable HTTP server:
 claude mcp add celgrid --transport http https://celgrid.ai/mcp
 ```
 
-For account tools, create a [personal API key](https://celgrid.ai/settings#api-keys). Verified Starter, Indie, and Studio accounts can create keys, including customers using only a prepaid credit pack or BYOK wallet. Configure the hosted connection with `Authorization: Bearer <key>` or `X-API-Key: <key>`. Store the key in your client's secret settings.
+Generating needs a Celgrid account. The guide and the public starter library work without one.
+
+1. Sign up at https://celgrid.ai and verify your email.
+2. Create a key in Settings > API keys (https://celgrid.ai/settings#api-keys). Verified Starter, Indie, and Studio accounts can create keys, including customers using only a prepaid credit pack or BYOK wallet.
+3. Claude Code: run `claude mcp add-json celgrid-key '{"type":"http","url":"https://celgrid.ai/mcp","headers":{"X-Celgrid-API-Key":"<your key>"},"timeout":600000}'`, then restart `claude`. Claude Code then uses this keyed connection in place of the plugin's own, and the plugin's skill keeps working. Signing in through `/mcp` > `plugin:celgrid:celgrid` > Authenticate is the other route.
+4. Other clients: send the key as `Authorization: Bearer <key>` or `X-API-Key: <key>`, stored in the client's secret settings.
 
 For BYOK generation, use your saved Anthropic key from Settings or pass `X-Anthropic-Key` alongside the Celgrid key. Anthropic bills your account directly. Celgrid deducts a 15% orchestration fee from your prepaid fee wallet.
 
@@ -44,7 +49,9 @@ claude mcp add celgrid -- npx -y github:kallehiitola/celgrid-mcp
 
 For other stdio clients, use command `npx` with arguments `-y` and `github:kallehiitola/celgrid-mcp`. Pass `CELGRID_API_KEY` and optionally `ANTHROPIC_API_KEY` through the client's environment. `CELGRID_URL` defaults to `https://celgrid.ai`.
 
-## Available MCP Tools (12)
+## Available MCP Tools (16)
+
+The hosted server at `https://celgrid.ai/mcp` exposes all 16. The stdio fallback exposes the first 13 (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, and `celgrid_lit_export`).
 
 | Tool | Cost | Description |
 | :--- | :--- | :--- |
@@ -53,6 +60,7 @@ For other stdio clients, use command `npx` with arguments `-y` and `github:kalle
 | `celgrid_create_blank` | 0 cr | Create a clean transparent 4x4 to 64x64 pixel canvas (1 to 16 frames) |
 | `celgrid_generate` | Credits / BYOK | Generate a sprite/animation (up to 128x128), isometric building (up to 256x256), or full level concept / layer isolation (`generation_mode="scene"`, `scene_edit="clear_background"` or `"isolate_props"`, up to 320px) |
 | `celgrid_auto_slice` | 0 cr | Extract separate grounded indexed sprites from an isolated prop sheet or multi-item asset |
+| `celgrid_spin` | 0 cr | Turn a saved sprite about its centre into a seamless looping spin (windmill sails, wheels, coins, fans) |
 | `celgrid_turnaround` | Credits / BYOK | Generate a consistent 4-direction or 8-direction character turnaround sheet |
 | `celgrid_revise` | Credits / BYOK | Surgical AI repair on 1 frame (or draw next frame) with optional Allow/Lock pixel mask |
 | `celgrid_propagate_edit` | Credits / BYOK | AI Ripple Edit: propagate a single-frame manual edit across all frames and up to 6 linked animations |
@@ -60,6 +68,9 @@ For other stdio clients, use command `npx` with arguments `-y` and `github:kalle
 | `celgrid_rename` | 0 cr | Update sprite display title |
 | `celgrid_timing` | 0 cr | Change playback and export FPS (0.5 to 60) without redrawing |
 | `celgrid_export` | 0 cr | Get validated metadata and lossless `pack.zip`, `spritesheet.png`, and `frame.png` URLs |
+| `celgrid_palette_dither` | 0 cr | Lock a saved sprite to a smaller palette (OkLab) with optional ordered dithering |
+| `celgrid_parallax_layer` | 0 cr | Generate a horizontally seamless procedural parallax layer locked to an asset palette or retro preset |
+| `celgrid_lit_export` | 0 cr | Get stepped 2D lighting maps (normal, emission, lit preview) and a Godot/Unity/WebGL2 shader pack |
 
 ## Pricing & Free Tier
 - **Manual Browser Editor & Lossless Exports:** $0 forever at `https://celgrid.ai/studio`

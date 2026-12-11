@@ -1,35 +1,52 @@
 ---
 name: celgrid-pixel-art
-description: Use Celgrid MCP tools to generate full pixel-art game level concepts, separate clean backgrounds and props, auto-slice sprite sheets, animate heroes and environmental props (waterfalls, torches, banners, crystals, chests), and assemble playable Godot 4, Unity, or Phaser 3 levels with grounded 0px-gap pivots.
+description: Use Celgrid MCP tools to generate full pixel-art game level concepts, separate clean backgrounds and props, auto-slice sprite sheets, animate heroes and environmental props (waterfalls, torches, banners, crystals, chests), and assemble Godot 4, Unity, or Phaser 3 levels with grounded 0px-gap pivots.
 ---
 
 # Celgrid Pixel Art & Full-Level Pipeline
 
-Use the connected `celgrid` MCP server (`https://celgrid.ai/mcp`) to turn a prompt into a complete, playable pixel-art level with crisp 1:1 square pixels, locked palettes, seamless looping animations, and exact grounded engine pivots.
+Use the connected `celgrid` MCP server (`https://celgrid.ai/mcp`) to turn a prompt into a pixel-art level with crisp 1:1 square pixels, locked palettes, looping animations, and grounded engine pivots. The art comes from Celgrid. Do not replace it with art you draw yourself in code unless the user agrees to that.
 
-## Full-Level Workflow (Concept to Playable Godot 4 Level)
+## Before you start: sign-in and credits
+
+- `celgrid_guide` and `celgrid_library` work without an account. Every other tool needs one.
+- If a tool answers that the server "needs you to sign in" (or returns HTTP 401), stop and give the user these steps, then wait:
+  1. Sign up at https://celgrid.ai and verify the email.
+  2. Create a key at https://celgrid.ai/settings#api-keys.
+  3. Quit Claude Code, run `claude mcp add-json celgrid-key '{"type":"http","url":"https://celgrid.ai/mcp","headers":{"X-Celgrid-API-Key":"<your key>"},"timeout":600000}'` with their key in place of `<your key>`, and start `claude` again. Claude Code then uses that keyed connection in place of the plugin's own. (Signing in through `/mcp` > `plugin:celgrid:celgrid` > Authenticate is the other route.)
+- The full level costs roughly 350 credits before retries: 30 for each of the three scene steps, about 40 to 55 per hero animation, and 25 to 60 per prop animation. Tell the user this before the first paid call.
+- If a call fails with HTTP 402 (for example "exceeds your remaining free Starter AI budget"), stop. Quote the error to the user and say the free 25 credits cannot pay for a 30-credit scene step; a credit pack, the Indie plan (https://celgrid.ai/#pricing) or a BYOK key is needed. Do not switch to `provider: "deterministic"` and do not draw the art yourself unless the user asks for that.
+
+## Calls that outlive the client timeout
+
+Scene steps can take a few minutes. The plugin allows 10 minutes per call, but other setups (or `claude mcp add` without a timeout) cut a call off after 60 seconds. The tool then reports "The operation timed out." while Celgrid finishes the job and charges for it. Do not run the step again. Call `celgrid_library` (newest assets come first), pick the asset whose title matches the one you sent, and continue with its id. Give every generate call a distinct `title` so you can find it. Run the scene steps one at a time.
+
+## Full-Level Workflow (Concept to Godot 4 Level)
 
 1. **Generate the full-bleed level concept (`celgrid_generate`)**
-   - Call `celgrid_generate` with `generation_mode: "scene"`, `quality: "studio"`, `max_colors: 48`, and native pixel resolution (`width: 320, height: 180` for widescreen 16:9 or `width: 180, height: 320` for vertical 9:16).
-   - Describe walkable horizontal stone ledges, atmospheric backdrop, waterfalls, torches, banners, crystals, chest, and hero with clear silhouettes.
+   - `generation_mode: "scene"`, `quality: "studio"`, `max_colors: 48`, `frames: 1`, and native pixel resolution (`width: 320, height: 180` for 16:9, or `width: 180, height: 320` for 9:16).
+   - Describe walkable horizontal ledges, the atmospheric backdrop, the animated props (water, torches, banners, lanterns, crystals, chests), and the hero with clear silhouettes.
 
-2. **Clear hero and movable props for the clean background (`celgrid_generate`)**
-   - Call `celgrid_generate` with `source_asset: "<concept_id>"`, `generation_mode: "scene"`, `scene_edit: "clear_background"`, `frames: 1`.
-   - Prompt: list the hero and props to remove while keeping all walls, arches, ledges, and stairs locked in place.
+2. **Clear the hero and movable props for a clean background (`celgrid_generate`)**
+   - `source_asset: "<concept_id>"`, `generation_mode: "scene"`, `scene_edit: "clear_background"`, `frames: 1`, and the same `width`, `height` and `max_colors` as the concept. Without `width` and `height` the call fails with "width and height must be between 64 and 320".
+   - Prompt: list the hero and props to remove, and keep every wall, arch, ledge, and stair in place.
 
-3. **Isolate the hero and props onto transparent (`celgrid_generate`)**
-   - Call `celgrid_generate` with `source_asset: "<concept_id>"`, `generation_mode: "scene"`, `scene_edit: "isolate_props"`, `frames: 1`.
-   - Prompt: keep only the hero and props spaced cleanly apart on a pure transparent background.
+3. **Isolate the hero and props onto transparency (`celgrid_generate`)**
+   - Same as step 2 with `scene_edit: "isolate_props"`.
+   - Prompt: keep only the hero and props, spaced apart on a transparent background. The props come back re-laid in a row, not at their places in the concept.
 
-4. **Auto-slice into individual grounded sprites (`celgrid_auto_slice`, 0 credits)**
-   - Call `celgrid_auto_slice` with `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `save: true`.
-   - Each extracted sprite gets its own saved asset ID, locked palette, grounded foot-baseline pivot (`pivot.y = lowest_opaque_row + 1`), and lossless `pack.zip`.
+4. **Auto-slice into separate grounded sprites (`celgrid_auto_slice`, 0 credits)**
+   - `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `save: true`.
+   - Each sprite gets its own asset id, a palette of at most 32 colours (so AI animation accepts it), a foot-baseline pivot (`pivot.y = lowest_opaque_row + 1`), and a `pack.zip`.
 
-5. **Animate characters and environmental props (`celgrid_generate`)**
-   - For each character or prop that should move (hero idle, walk, jump, attack; waterfalls, torches, banners, crystals, chest), call `celgrid_generate` with `source_asset: "<slice_id>"`, `frames: 6` or `8`, `fps: 8` to `10`, `movement: "in_place"`, `quality: "studio"`, and a clear `animation` or `custom_motion` description.
-   - Static parts (torch pedestals, stone basins, banner rods) stay locked while fire, water, and cloth animate cleanly.
+5. **Animate the hero and the props (`celgrid_generate`)**
+   - For each piece that moves: `source_asset: "<slice_id>"`, `frames: 6` or `8`, `fps: 8` to `10`, `movement: "in_place"`, `quality: "studio"`, and an `animation` (`idle`, `walk`, `run`, `attack`) or `animation: "custom"` with a `custom_motion` description. Animated pieces are limited to 128 px per side.
+   - Say in the motion which parts stay locked (pedestals, poles, kettle bodies) and which move (fire, steam, water, cloth).
+   - For rigid spinning parts (windmill sails, wheels, coins) use `celgrid_spin` instead: 0 credits and no redraw.
 
-6. **Export and assemble in Godot 4 / Unity / Phaser 3 (`celgrid_export`)**
-   - Download each asset's `pack.zip` (Godot 4 `animation.tres` + `sprite.tscn` with `texture_filter = 1`, `centered = false`, and exact grounded `offset = Vector2(-px, -py)`; Unity `CelgridImporter.cs`; Phaser 3 `atlas.json` + `phaser-animations.json`).
-   - Place grounded nodes directly on platform surface Y coordinates so boots and prop bases sit flush with 0px gap and 0px sink.
-   - Verify jump reachability across every platform gap; if a ledge or chest is out of jump height, add a stepping ledge and verify visually.
+6. **Download and assemble in Godot 4 (`celgrid_export`)**
+   - `celgrid_export` returns `pack_zip`, `spritesheet_png` and `frame0_png` URLs. They are private: download them with the key as a header, for example `curl -fsSL -H "X-Celgrid-API-Key: $CELGRID_API_KEY" -o hero_walk.zip <pack_zip url>`. A plain download returns 404. If you have no key in the environment, ask the user for one (see the sign-in steps) instead of guessing.
+   - Each Godot pack holds `animation.tres` (SpriteFrames) and `sprite.tscn` (an `AnimatedSprite2D` with `texture_filter = 1`, `centered = false` and a grounded `offset`).
+   - Build the level scene: the clean background as a `Sprite2D` at the origin with `centered = false`; a `StaticBody2D` with one `CollisionShape2D` per walkable ledge, traced from the clean background's ledge tops; the hero `CharacterBody2D` with its `AnimatedSprite2D`; the animated props placed with their base on a ledge top; and a `Camera2D`.
+   - In `project.godot`, set the viewport to the scene size (for example 320x180), `window/stretch/mode="viewport"`, a window override of 4x to 6x, and `rendering/textures/canvas_textures/default_texture_filter=0` so pixels stay square.
+   - Check every gap against the hero's jump height. If a ledge is out of reach, add a stepping ledge, and look at a screenshot before calling the level done.

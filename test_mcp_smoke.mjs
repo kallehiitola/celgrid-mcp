@@ -51,13 +51,14 @@ try {
   const tools = list.result?.tools || [];
   const names = tools.map((t) => t.name);
   if (
-    names.length !== 12 ||
+    names.length !== 13 ||
     !names.includes("celgrid_propagate_edit") ||
     !names.includes("celgrid_create_blank") ||
     !names.includes("celgrid_auto_slice") ||
+    !names.includes("celgrid_spin") ||
     !names.includes("celgrid_turnaround")
   ) {
-    throw new Error(`Expected 12 tools including auto_slice/turnaround/propagate/create_blank, got: ${names.join(",")}`);
+    throw new Error(`Expected 13 tools including auto_slice/spin/turnaround/propagate/create_blank, got: ${names.join(",")}`);
   }
   const genTool = tools.find((t) => t.name === "celgrid_generate");
   if (

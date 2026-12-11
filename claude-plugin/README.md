@@ -11,7 +11,14 @@ Inside Claude Code:
 /plugin install celgrid@celgrid
 ```
 
-When prompted, sign in with your Celgrid account at https://celgrid.ai (or set `CELGRID_API_KEY`).
+Generating needs a Celgrid account (https://celgrid.ai, verify your email). Connect it one of two ways:
+
+- Create a key at https://celgrid.ai/settings#api-keys, run `claude mcp add-json celgrid-key '{"type":"http","url":"https://celgrid.ai/mcp","headers":{"X-Celgrid-API-Key":"<your key>"},"timeout":600000}'` and restart `claude`. Claude Code then uses the keyed connection in place of the plugin's own.
+- Or run `/mcp`, choose `plugin:celgrid:celgrid` and pick Authenticate to sign in through the browser.
+
+Without either, Claude Code still shows the server as connected, but every generate call answers that it needs you to sign in.
+
+A full level (concept, clean background, isolated props, hero and prop animations) costs roughly 350 credits. The free 25 Starter credits do not cover the first 30-credit scene step.
 
 ## What You Get
 
