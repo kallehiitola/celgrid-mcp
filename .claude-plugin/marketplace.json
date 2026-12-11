@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "celgrid",
-  "version": "1.1.1",
+  "version": "1.2.1",
   "description": "Celgrid exact-grid pixel art, animation, auto-slice, and full-level game asset plugin for Claude Code.",
   "owner": {
     "name": "Celgrid (Ludoitte)",
@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "celgrid",
-      "version": "1.1.1",
+      "version": "1.2.1",
       "description": "Generate pixel-perfect level concepts, isolate backgrounds and props, auto-slice sprites, animate characters and environments, and export lossless Godot 4, Unity, and Phaser 3 packs.",
       "source": "./claude-plugin"
     }

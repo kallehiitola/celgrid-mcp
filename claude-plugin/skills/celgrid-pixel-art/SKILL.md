@@ -26,6 +26,8 @@ Scene steps can take a few minutes. The plugin allows 10 minutes per call, but o
 1. **Generate the full-bleed level concept (`celgrid_generate`)**
    - `generation_mode: "scene"`, `quality: "studio"`, `max_colors: 48`, `frames: 1`, and native pixel resolution (`width: 320, height: 180` for 16:9, or `width: 180, height: 320` for 9:16).
    - Describe walkable horizontal ledges, the atmospheric backdrop, the animated props (water, torches, banners, lanterns, crystals, chests), and the hero with clear silhouettes.
+   - The hero: use the user's description if they gave one. If they did not, derive one from the setting (a tea-house porter, a lighthouse keeper, a harbour engineer, a miner) with its own clothes, colours and tool. Do not default to a hooded traveller with a long scarf or cloak: that is a stock look every level would share. Ask for heroic proportions (head about a quarter of the height, no chibi or anime face).
+   - Place the hero on open floor, clear of every prop: never on top of or overlapping a stove, chest, lantern post, pole or railing, with at least a hero's width of empty floor between them. Props that share pixels with the hero cannot be cut out cleanly and read as clipping in the game.
 
 2. **Clear the hero and movable props for a clean background (`celgrid_generate`)**
    - `source_asset: "<concept_id>"`, `generation_mode: "scene"`, `scene_edit: "clear_background"`, `frames: 1`, and the same `width`, `height` and `max_colors` as the concept. Without `width` and `height` the call fails with "width and height must be between 64 and 320".
@@ -33,7 +35,7 @@ Scene steps can take a few minutes. The plugin allows 10 minutes per call, but o
 
 3. **Isolate the hero and props onto transparency (`celgrid_generate`)**
    - Same as step 2 with `scene_edit: "isolate_props"`.
-   - Prompt: keep only the hero and props, spaced apart on a transparent background. The props come back re-laid in a row, not at their places in the concept. They also come back about twice as large as in the concept. Do not shrink them, which blurs the pixels; draw the clean background at a whole-number scale (usually 2x) so both match.
+   - Prompt: name the hero and props to keep. They come back on transparency at their own place and size in the concept, so every slice has the same pixel scale as the clean background: use both at 1x, never scale one of them. Props that overlap in the concept come back as one slice; leave those together or isolate them in a second call.
 
 4. **Auto-slice into separate grounded sprites (`celgrid_auto_slice`, 0 credits)**
    - `id: "<isolated_sheet_id>"`, `min_pixels: 12`, `pad: 12`, `save: true`. `pad` leaves transparent room on the sides and top of each slice (the bottom stays flush), so a walk can stride and a jump can raise its arms; without it the slice is cropped tight to the still.
@@ -45,8 +47,9 @@ Scene steps can take a few minutes. The plugin allows 10 minutes per call, but o
    - For rigid spinning parts (windmill sails, wheels, coins) use `celgrid_spin` instead: 0 credits and no redraw.
 
 6. **Download and assemble in Godot 4 (`celgrid_export`)**
-   - `celgrid_export` returns `pack_zip`, `spritesheet_png` and `frame0_png` URLs. They are private: download them with the key as a header, for example `curl -fsSL -H "X-Celgrid-API-Key: $CELGRID_API_KEY" -o hero_walk.zip <pack_zip url>`. A plain download returns 404. If you have no key in the environment, ask the user for one (see the sign-in steps) instead of guessing.
+   - `celgrid_export` returns `pack_zip`, `spritesheet_png` and `frame0_png` URLs signed for the signed-in user. Download them as they are, with no key or header, for example `curl -fsSL -o hero_walk.zip "<pack_zip url>"` (keep the quotes: the URL has `&` in it). They expire after an hour; a 403 means call `celgrid_export` again for fresh links.
    - Each Godot pack holds `animation.tres` (SpriteFrames) and `sprite.tscn` (an `AnimatedSprite2D` with `texture_filter = 1`, `centered = false` and a grounded `offset`).
+   - Keep clear spots: start the hero and end every scripted route on open floor with no prop drawn over or behind the body. Put prop nodes before the hero in the scene tree so the hero draws in front.
    - Build the level scene: the clean background as a `Sprite2D` at the origin with `centered = false`; a `StaticBody2D` with one `CollisionShape2D` per walkable ledge, traced from the clean background's ledge tops; the hero `CharacterBody2D` with its `AnimatedSprite2D`; the animated props placed with their base on a ledge top; and a `Camera2D`.
    - In `project.godot`, set the viewport to the scene size (for example 320x180), `window/stretch/mode="viewport"`, a window override of 4x to 6x, and `rendering/textures/canvas_textures/default_texture_filter=0` so pixels stay square.
    - Check every gap against the hero's jump height. If a ledge is out of reach, add a stepping ledge, and look at a screenshot before calling the level done.
