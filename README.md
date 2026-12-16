@@ -7,6 +7,14 @@ Pixel-native AI sprite studio and animation **Model Context Protocol (MCP)** ser
 
 Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 320x180 / 180x320)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
 
+## Live 1:1 Indexed Pixel Worlds
+
+Generated on exact 180x320 integer pixel grids (28 to 29 locked colors, 0 semi-transparent alpha halos, free Godot 4, Unity, and Phaser exports). Try the interactive showcase and 25 free AI credits at [celgrid.ai](https://celgrid.ai/#worlds).
+
+| Sky Harbour | Floating Tea | Winter Mine | Tea Shrine |
+| :---: | :---: | :---: | :---: |
+| ![Sky Harbour](https://celgrid.ai/web/showcase/worlds/sky-harbour.png) | ![Floating Tea](https://celgrid.ai/web/showcase/worlds/floating-tea.png) | ![Winter Mine](https://celgrid.ai/web/showcase/worlds/winter-mine.png) | ![Tea Shrine](https://celgrid.ai/web/showcase/worlds/tea-shrine.png) |
+
 ## Why Celgrid MCP?
 
 - **Exact 1:1 Indexed Pixel Grids:** Zero mixels, zero blurry anti-aliasing, zero semi-transparent alpha fringe.
