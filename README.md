@@ -7,7 +7,7 @@
 
 Pixel-native AI sprite studio and animation **Model Context Protocol (MCP)** server for **Claude Code, Cursor, OpenAI Codex, Windsurf, and Cline** backed by [Celgrid](https://celgrid.ai).
 
-Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 320x180 / 180x320)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
+Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 640x360 / 360x640)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
 
 ## Live 1:1 Indexed Pixel Worlds
 
@@ -61,14 +61,16 @@ For other stdio clients, use command `npx` with arguments `-y` and `github:kalle
 
 ## Available MCP Tools (18)
 
-The hosted server at `https://celgrid.ai/mcp` exposes all 18. The stdio fallback exposes the first 13 (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, `celgrid_lit_export`, `celgrid_generate_level`, and `celgrid_job_status`).
+The hosted server at `https://celgrid.ai/mcp` exposes all 18. The stdio fallback exposes 13 of them (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, `celgrid_lit_export`, `celgrid_generate_level`, and `celgrid_job_status`).
 
 | Tool | Cost | Description |
 | :--- | :--- | :--- |
 | `celgrid_guide` | Free | Read the live Celgrid agent guide and exact schema rules |
 | `celgrid_library` | Free | Search and list public starter packs and your saved library sprites |
 | `celgrid_create_blank` | 0 cr | Create a clean transparent 4x4 to 64x64 pixel canvas (1 to 16 frames) |
-| `celgrid_generate` | Credits / BYOK | Generate a sprite/animation (up to 128x128), isometric building (up to 256x256), or full level concept / layer isolation (`generation_mode="scene"`, `scene_edit="clear_background"` or `"isolate_props"`, up to 320px) |
+| `celgrid_generate` | Credits / BYOK | Generate a sprite/animation (up to 128x128), isometric building (up to 256x256), or full level concept / layer isolation (`generation_mode="scene"`, up to 640x360 or 360x640; `scene_edit="clear_background"` or `"isolate_props"`, up to 320px) |
+| `celgrid_generate_level` | 1851 cr / BYOK | A whole pixel-native level (180x320 or 320x180) as a 15 to 45 minute background job: level, clean background and every sprite saved as separate grounded assets. Without `confirm` it only quotes the price |
+| `celgrid_job_status` | 0 cr | Poll a background job (a level) for its stage, progress and finished asset ids |
 | `celgrid_auto_slice` | 0 cr | Extract separate grounded indexed sprites from an isolated prop sheet or multi-item asset |
 | `celgrid_spin` | 0 cr | Turn a saved sprite about its centre into a seamless looping spin (windmill sails, wheels, coins, fans) |
 | `celgrid_turnaround` | Credits / BYOK | Generate a consistent 4-direction or 8-direction character turnaround sheet |
@@ -81,8 +83,6 @@ The hosted server at `https://celgrid.ai/mcp` exposes all 18. The stdio fallback
 | `celgrid_palette_dither` | 0 cr | Lock a saved sprite to a smaller palette (OkLab) with optional ordered dithering |
 | `celgrid_parallax_layer` | 0 cr | Generate a horizontally seamless procedural parallax layer locked to an asset palette or retro preset |
 | `celgrid_lit_export` | 0 cr | Get stepped 2D lighting maps (normal, emission, lit preview) and a Godot/Unity/WebGL2 shader pack |
-| `celgrid_generate_level` | Credits | Generate a whole platformer level (180x320 or 320x180) as one background job: the level, a clean background, and every sprite as separate assets. It quotes the price first |
-| `celgrid_job_status` | Free | Check a background job such as a level: stage, progress, and the saved asset ids once it is done |
 
 ## Free Browser Tools
 
