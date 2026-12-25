@@ -23,7 +23,7 @@ Generated on exact 180x320 integer pixel grids (28 to 29 locked colors, 0 semi-t
 - **Locked Game Palettes:** Built-in `apollo`, `sweetie16`, `endesga16`, `pico8`, `slso8`, `gameboy`, existing-asset palette locking, or custom hex ramps.
 - **Turnkey Engine Packs (`pack.zip`):** Ready-to-drop Godot 4 (`animation.tres` + `sprite.tscn` with Nearest filter), Unity C# (`UnityCelgridImporter.cs.txt`), Phaser 3 (`atlas.json` + `phaser-animations.json`), and Aseprite JSON.
 - **Hybrid Human + AI Control:** Open any generated sprite in the $0 browser Studio (`https://celgrid.ai/studio`), edit one frame by hand, and run `celgrid_propagate_edit` (AI Ripple Edit) to apply that edit across every frame and linked animation.
-- **Zero Dependencies:** Pure Node.js standard library (`>= 18`), clean audit surface.
+- **Zero Dependencies:** The stdio package is 60 lines of plain Node.js (`>= 18`) that you can read in a minute.
 
 ## Connect Celgrid MCP
 
@@ -57,11 +57,11 @@ Use Node.js 18 or later. Claude Code can install the public GitHub package direc
 claude mcp add celgrid -- npx -y github:kallehiitola/celgrid-mcp
 ```
 
-For other stdio clients, use command `npx` with arguments `-y` and `github:kallehiitola/celgrid-mcp`. Pass `CELGRID_API_KEY` and optionally `ANTHROPIC_API_KEY` through the client's environment. `CELGRID_URL` defaults to `https://celgrid.ai`.
+For other stdio clients, use command `npx` with arguments `-y` and `github:kallehiitola/celgrid-mcp`. Pass `CELGRID_API_KEY` and optionally `ANTHROPIC_API_KEY` through the client's environment. `CELGRID_URL` defaults to `https://celgrid.ai`. The Anthropic key leaves your computer only with the tools that draw with AI.
 
 ## Available MCP Tools (18)
 
-The hosted server at `https://celgrid.ai/mcp` exposes all 18. The stdio fallback exposes 13 of them (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, `celgrid_lit_export`, `celgrid_generate_level`, and `celgrid_job_status`).
+Both ways of connecting give you all 18: the stdio package forwards every message to the hosted server at `https://celgrid.ai/mcp`, so its tools and prices are always the live ones.
 
 | Tool | Cost | Description |
 | :--- | :--- | :--- |
