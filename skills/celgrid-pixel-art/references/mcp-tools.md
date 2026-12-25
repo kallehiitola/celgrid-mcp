@@ -1,6 +1,6 @@
 # Celgrid MCP Tools Reference
 
-Core tools exposed by Celgrid MCP (`https://celgrid.ai/mcp` or `celgrid-mcp` stdio). The hosted server has 16 in all; the README lists every one:
+Core tools exposed by Celgrid MCP (`https://celgrid.ai/mcp` or `celgrid-mcp` stdio). The hosted server has 18 in all; the README lists every one:
 
 | Tool | Credit Cost | Purpose | Key Parameters |
 | :--- | :--- | :--- | :--- |

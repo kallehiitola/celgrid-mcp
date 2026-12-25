@@ -59,9 +59,9 @@ claude mcp add celgrid -- npx -y github:kallehiitola/celgrid-mcp
 
 For other stdio clients, use command `npx` with arguments `-y` and `github:kallehiitola/celgrid-mcp`. Pass `CELGRID_API_KEY` and optionally `ANTHROPIC_API_KEY` through the client's environment. `CELGRID_URL` defaults to `https://celgrid.ai`.
 
-## Available MCP Tools (16)
+## Available MCP Tools (18)
 
-The hosted server at `https://celgrid.ai/mcp` exposes all 16. The stdio fallback exposes the first 13 (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, and `celgrid_lit_export`).
+The hosted server at `https://celgrid.ai/mcp` exposes all 18. The stdio fallback exposes the first 13 (everything except `celgrid_palette_dither`, `celgrid_parallax_layer`, `celgrid_lit_export`, `celgrid_generate_level`, and `celgrid_job_status`).
 
 | Tool | Cost | Description |
 | :--- | :--- | :--- |
@@ -81,6 +81,12 @@ The hosted server at `https://celgrid.ai/mcp` exposes all 16. The stdio fallback
 | `celgrid_palette_dither` | 0 cr | Lock a saved sprite to a smaller palette (OkLab) with optional ordered dithering |
 | `celgrid_parallax_layer` | 0 cr | Generate a horizontally seamless procedural parallax layer locked to an asset palette or retro preset |
 | `celgrid_lit_export` | 0 cr | Get stepped 2D lighting maps (normal, emission, lit preview) and a Godot/Unity/WebGL2 shader pack |
+| `celgrid_generate_level` | Credits | Generate a whole platformer level (180x320 or 320x180) as one background job: the level, a clean background, and every sprite as separate assets. It quotes the price first |
+| `celgrid_job_status` | Free | Check a background job such as a level: stage, progress, and the saved asset ids once it is done |
+
+## Free Browser Tools
+
+Art that did not come from Celgrid can be made ready for a game first. The [free pixel art tools](https://celgrid.ai/tools) repair the uneven pixels of AI pictures, cut a sprite sheet into frames, and turn a GIF into a sprite sheet with Godot, Unity, and Phaser files. No sign-in, and your files are not uploaded.
 
 ## Pricing & Free Tier
 - **Manual Browser Editor & Lossless Exports:** $0 forever at `https://celgrid.ai/studio`
