@@ -7,7 +7,9 @@
 
 A pixel art **MCP (Model Context Protocol)** server that generates sprites, animations and tilesets for **Claude Code, Cursor, OpenAI Codex, Windsurf, and Cline** backed by [Celgrid](https://celgrid.ai).
 
-Built for both human game developers and AI coding agents making 2D games: instead of blurry diffusion images full of mixels and dirty alpha halos, Celgrid generates **exact 1:1 indexed integer pixel grids (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 640x360 / 360x640)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
+Built for both human game developers and AI coding agents making 2D games: Celgrid returns every sprite on a **true pixel grid with solid edges (sprites up to 128x128, isometric buildings up to 256x256, full-level scenes up to 640x360 / 360x640)** on locked color palettes, paired with **layer isolation**, **0-credit Auto-Slice**, **grounded 0px-gap pivots**, a **$0 browser pixel editor**, **AI Ripple Edit**, and lossless engine packs for **Godot 4, Unity, Phaser 3, and Aseprite**.
+
+**See it in a real project:** [Letta Corporation builds a 2.5D samurai game with Claude, Godot and Celgrid](https://www.youtube.com/watch?v=qAkIZTOPLcA) (YouTube, 9 min 33 s, sponsored by us).
 
 ## Live 1:1 Indexed Pixel Worlds
 

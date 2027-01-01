@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.celgrid/celgrid",
-  "title": "Celgrid Pixel-Native Sprite & Animation Studio",
-  "description": "Create indexed pixel sprites and animations. Export to Godot, Unity, Phaser, and Aseprite.",
-  "websiteUrl": "https://celgrid.ai",
+  "title": "Celgrid: Pixel Art Generator and Editor",
+  "description": "Pixel art sprites, animations, tilesets and levels, with Godot, Unity, Phaser and Aseprite files.",
+  "websiteUrl": "https://celgrid.ai/agents",
   "repository": {
     "url": "https://github.com/kallehiitola/celgrid-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
@@ -16,13 +16,13 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional for public discovery. For account tools, provide Bearer followed by your personal key from https://celgrid.ai/settings#api-keys.",
+          "description": "Not needed when your app signs you in through the browser (Claude Code, Codex). Otherwise: Bearer followed by your personal key from https://celgrid.ai/settings#api-keys.",
           "isRequired": false,
           "isSecret": true
         },
         {
           "name": "X-Anthropic-Key",
-          "description": "Optional Anthropic API key for BYOK generation with a flat 15% prepaid Celgrid orchestration fee.",
+          "description": "Optional. Your own Anthropic key, to pay Anthropic directly plus 15% to Celgrid instead of using credits.",
           "isRequired": false,
           "isSecret": true
         }

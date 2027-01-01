@@ -1,8 +1,8 @@
 ---
 name: Celgrid Pixel Art Sprite Studio
-description: Generate exact 1:1 indexed pixel art sprites, frame-by-frame animations, AI Ripple Edits, and lossless Godot 4, Unity 2D, Phaser 3, and Aseprite export packs using Celgrid MCP (zero diffusion blur, mixels, or alpha halos). Use whenever building 2D pixel art games, characters, enemies, props, tiles, VFX, or animated spritesheets.
+description: Generate exact 1:1 indexed pixel art sprites, frame-by-frame animations, AI Ripple Edits, and lossless Godot 4, Unity 2D, Phaser 3, and Aseprite export packs using Celgrid MCP (true pixel grid, one palette, solid edges). Use whenever building 2D pixel art games, characters, enemies, props, tiles, VFX, or animated spritesheets.
 summary: Generate crisp 1:1 indexed pixel art sprites, locked-palette animations, AI Ripple Edits, and ready-to-import Godot, Unity, Phaser, and Aseprite packs via Celgrid MCP.
-version: 1.0.0
+version: 1.1.0
 license: MIT
 tags:
   - pixel-art
@@ -25,7 +25,7 @@ keywords:
   - no mixels pixel art
   - AI Ripple Edit sprite propagation
 use_cases:
-  - Generate consistent 16x16 or 24x24 RPG heroes, enemies, props, and items on a single locked color palette
+  - Generate RPG heroes, enemies, props, and items that belong together, each drawn beside the first one
   - Animate a static pixel sprite into matching idle, walk, jump, attack, and hurt cycles without silhouette drift
   - Apply one manual pixel fix to Frame 1 and ripple that exact edit across every animation frame with AI Ripple Edit
   - Export lossless engine-ready sprite packs for Godot 4, Unity 2D, Phaser 3, and Aseprite with nearest-neighbor filtering pre-wired
@@ -34,12 +34,12 @@ use_cases:
 
 # Celgrid Pixel Art Sprite Studio
 
-Use this skill whenever the user needs crisp, game-ready 2D pixel art sprites, animations, or engine-ready spritesheets without the blurry edges, uneven pixel widths ("mixels"), palette bloat, or semi-transparent alpha halos produced by general diffusion models.
+Use this skill whenever the user needs crisp, game-ready 2D pixel art sprites, animations, or engine-ready spritesheets without the blurry edges, uneven pixel widths ("mixels"), palette bloat, or semi-transparent alpha halos that general image generators leave.
 
 ## Core Principles
 
-1. **Always generate on an exact integer pixel grid (4x4 to 64x64)** locked to an explicit palette (`index 0` transparent, up to 32 opaque colors, binary alpha). Never ask a general image generator to create "pixel art" and downscale it.
-2. **Lock ONE palette and ONE scale per game** before generating multiple assets. Pick a curated palette (`apollo`, `sweetie16`, `endesga16`, `pico8`, `slso8`, `gameboy`), pass `palette_lock: {"asset_id": "<12-hex-id>"}` from an anchor sprite, or supply explicit hex colors.
+1. **Always generate on an exact integer pixel grid (4x4 to 128x128)** with an indexed palette (`index 0` transparent, up to 32 opaque colors, binary alpha). Never ask a general image generator to create "pixel art" and downscale it.
+2. **Draw ONE sprite first, then give every other still `goes_with: "<its 12-hex-id>"`:** it is painted beside the first, with the same shading, light and family of colors. Keep ONE scale per game: `48x48` for heroes, enemies and detailed props, `32x32` for items and icons. Leave `palette_lock` out unless the game must keep to a fixed palette, such as a handheld look (`apollo`, `sweetie16`, `endesga16`, `pico8`, `slso8`, `gameboy`, or explicit hex colors): it wins over `goes_with`, and figures on a locked palette, or smaller than 32x32, are drawn in a plainer style. If the project already has sprites, keep their size and palette.
 3. **Anchor first, animate second:** Generate a single-frame base pose (`frames: 1`, `quality: "studio"`) first. Once silhouette and palette are right, generate every animation (`idle`, `walk`, `run`, `attack`, `hurt`, `cast`, `custom`) using `source_asset` + `source_frame: 1` so character proportions and colors never drift.
 4. **Preserve human pixel edits:** When modifying an already-animated sprite (recoloring armor, adding a visor pixel, tightening an outline), edit Frame 1 (`celgrid_edit_pixels` or the free browser Studio) and call `celgrid_propagate_edit` (AI Ripple Edit) instead of regenerating from scratch.
 
@@ -96,9 +96,9 @@ If the `celgrid_*` MCP tools are not yet registered in the current session, guid
    - Call `celgrid_guide` once at the start of a project to verify current palette IDs, model options, and export conventions.
    - Call `celgrid_library` to check whether a built-in starter sprite or saved project asset already fits as a palette/style reference.
 2. **Generate the base character or prop still:**
-   - Call `celgrid_generate` with `frames: 1`, `quality: "studio"`, explicit `width` and `height` (recommended: `16x16` top-down or VFX, `24x24` side-view characters, `32x32` bosses), explicit `view` (`side`, `top`, `three_quarter`, `front`, `back`), `outline` (`dark`, `colored`, `none`), and locked `palette_lock`.
+   - Call `celgrid_generate` with `frames: 1`, `quality: "studio"`, `model: "claude-sonnet-5-5"`, explicit `width` and `height` (recommended: `48x48` heroes and enemies, `64x64` or more for bosses, `32x32` items), and only what the user asked for of `view` (`side`, `top`, `three_quarter`, `front`, `back`) and `outline` (`dark`, `colored`, `none`). Every still after the first gets `goes_with`.
 3. **Generate animations locked to the base still:**
-   - Call `celgrid_generate` with `source_asset: "<base_id>"`, `source_frame: 1`, `palette_lock: {"asset_id": "<base_id>"}`, `animation: "walk"` (or `"idle"`, `"attack"`, `"hurt"`, `"cast"`, `"custom"`), `frames: 6`, `fps: 10`, `movement: "in_place"`.
+   - Call `celgrid_generate` with `source_asset: "<base_id>"`, `source_frame: 1`, `quality: "studio"`, `model: "claude-sonnet-5-5"`, `animation: "walk"` (or `"idle"`, `"attack"`, `"hurt"`, `"cast"`, `"custom"`), `frames: 6`, `fps: 10`, `movement: "in_place"`.
 4. **Surgical fixes & AI Ripple Edit:**
    - Need a localized repair on 1 frame? Call `celgrid_revise` with `operation: "repair"` and an optional `pixel_mask` (`A` = allow edit, `L` = lock pixels, `.` = default).
    - Need exact pixel-level control at 0 credits? Call `celgrid_edit_pixels` with the integer grid.
@@ -108,5 +108,5 @@ If the `celgrid_*` MCP tools are not yet registered in the current session, guid
    - Use `pack_zip`, `spritesheet_png`, `frame0_png`, and `metadata_json` to drop assets cleanly into the target game engine. See `references/engine-exports.md` for exact Godot 4, Unity 2D, Phaser 3, and Aseprite wiring.
 
 ## Reference Files
-- Read `references/mcp-tools.md` for the complete parameter schema of all 10 Celgrid MCP tools.
+- Read `references/mcp-tools.md` for the ten Celgrid MCP tools used most; the server lists all of them with their parameters.
 - Read `references/engine-exports.md` for exact nearest-neighbor import recipes for Godot 4, Unity 2D, Phaser 3, and Aseprite.
